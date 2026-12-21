@@ -2365,6 +2365,16 @@ static void check_variables(void)
 
     core->SetAdamRegion(config.region);
 
+    var.key = "gearcoleco_power_on_ram";
+    var.value = NULL;
+
+    bool random_power_on_ram = false;
+
+    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
+        random_power_on_ram = strcmp(var.value, "Random") == 0;
+
+    core->SetRandomPowerOnRam(random_power_on_ram);
+
     var.key = "gearcoleco_mapper";
     var.value = NULL;
 

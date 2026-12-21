@@ -43,6 +43,9 @@
 #include "memory_stream.h"
 #include "random.h"
 
+// The seed of the fixed RAM pattern: the generator's own starting value.
+static const u32 kFixedPowerOnRamSeed = 0x12345678;
+
 GearcolecoCore::GearcolecoCore()
 {
     InitPointer(m_pMemory);
@@ -65,6 +68,7 @@ GearcolecoCore::GearcolecoCore()
     InitPointer(m_pFrameBuffer);
     m_bPaused = true;
     m_bHostHotkeys = false;
+    m_bRandomPowerOnRam = true;
     m_pixelFormat = GC_PIXEL_RGBA8888;
     m_MasterClockCycles = 0;
     m_requested_video_chip = GC_VIDEO_CHIP_AUTO;
@@ -436,6 +440,17 @@ void GearcolecoCore::UnloadAdamFirmware()
 void GearcolecoCore::SetAdamRegion(Cartridge::CartridgeRegions region)
 {
     m_adam_region = region;
+}
+
+// Random: every power-on or reset fills the RAM with a new pattern, drawn
+// from a generator seeded with the host's clock. Fixed: every one fills it
+// with the same pattern, so a game starts the same way on every machine.
+void GearcolecoCore::SetRandomPowerOnRam(bool random)
+{
+    if (random && !m_bRandomPowerOnRam && IsValidPointer(m_pRandom))
+        m_pRandom->Seed((u32)time(NULL));
+
+    m_bRandomPowerOnRam = random;
 }
 
 bool GearcolecoCore::StartAdam(GC_AdamBootMode boot_mode)
@@ -1862,6 +1877,8 @@ void GearcolecoCore::Reset(bool cold, bool video_changed)
     m_pAdam->SetEnabled(m_machine == GC_MACHINE_ADAM);
     m_pMemory->SetAdam(m_machine == GC_MACHINE_ADAM ? m_pAdam : NULL);
     m_pProcessor->SetIOPOrts(m_machine == GC_MACHINE_ADAM ? static_cast<IOPorts*>(m_pAdam) : static_cast<IOPorts*>(m_pColecoVisionIOPorts));
+    if (!m_bRandomPowerOnRam)
+        m_pRandom->Seed(kFixedPowerOnRamSeed);
     m_pMemory->Reset();
 
     if (m_machine == GC_MACHINE_ADAM)

@@ -64,6 +64,7 @@ public:
     bool LoadAdamFirmware(GC_AdamFirmware firmware, const u8* data, int size);
     void UnloadAdamFirmware();
     void SetAdamRegion(Cartridge::CartridgeRegions region);
+    void SetRandomPowerOnRam(bool random);
     bool StartAdam(GC_AdamBootMode boot_mode = GC_ADAM_BOOT_COMPUTER);
     void PowerOffAdam();
     bool LoadAdamMediaFromBuffer(GC_AdamMediaSlot slot, GC_AdamMediaType type,
@@ -155,6 +156,7 @@ private:
     size_t m_StateBackupCapacity;
     bool m_bPaused;
     bool m_bHostHotkeys;
+    bool m_bRandomPowerOnRam;
     GC_Color_Format m_pixelFormat;
     u8* m_pFrameBuffer;
     u64 m_MasterClockCycles;

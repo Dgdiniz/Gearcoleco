@@ -140,6 +140,20 @@ struct retro_core_option_v2_definition option_defs_us[] = {
         },
         "Auto"
     },
+    {
+        "gearcoleco_power_on_ram",
+        "Power-On RAM",
+        NULL,
+        "Select what the ColecoVision's RAM holds when it is switched on or reset. 'Fixed' fills it with the same pattern every time, so a game starts the same way on every machine, as netplay and replays need. 'Random' fills it with a new pattern every time, as the hardware may.",
+        NULL,
+        "system",
+        {
+            { "Fixed",  NULL },
+            { "Random", NULL },
+            { NULL, NULL },
+        },
+        "Fixed"
+    },
 
     /* Video */
 
