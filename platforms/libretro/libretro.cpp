@@ -34,6 +34,7 @@
 #include "../../src/AdamMedia.h"
 #include "../../src/KeyMap.h"
 #include "../../src/KeyMapper.h"
+#include "../../src/Input.h"
 
 #ifdef _WIN32
 static const char slash = '\\';
@@ -135,7 +136,6 @@ static unsigned adam_initial_image_index = 0;
 static char adam_initial_image_path[4096];
 
 static int joypad[MAX_PADS][JOYPAD_BUTTONS];
-static int joypre[MAX_PADS][JOYPAD_BUTTONS];
 static int joypad_ext[MAX_PADS][4];
 static int joypre_ext[MAX_PADS][4];
 static unsigned input_device[MAX_PADS] = {
@@ -376,10 +376,7 @@ static void clear_input_state(void)
     for (int i = 0; i < MAX_PADS; i++)
     {
         for (int j = 0; j < JOYPAD_BUTTONS; j++)
-        {
             joypad[i][j] = 0;
-            joypre[i][j] = 0;
-        }
 
         for (int j = 0; j < 4; j++)
         {
@@ -2099,8 +2096,6 @@ static void update_input(void)
     // Copy previous state
     for (int j = 0; j < MAX_PADS; j++)
     {
-        for (int i = 0; i < JOYPAD_BUTTONS; i++)
-            joypre[j][i] = joypad[j][i];
         for (int i = 0; i < 4; i++)
             joypre_ext[j][i] = joypad_ext[j][i];
     }
@@ -2126,14 +2121,21 @@ static void update_input(void)
             bool left = raw_left;
             bool right = raw_right;
 
+            // Both directions of an axis held: the one the controller held in
+            // the frame before stays. It is read from the core's input, which a
+            // save state keeps, so a frame run again after a load settles the
+            // pair as it did the first time.
+            Input* input = core->GetInput();
+            GC_Controllers controller = static_cast<GC_Controllers>(j);
+
             if (raw_up && raw_down)
             {
-                if (joypre[j][0] == 1)
+                if (input->IsKeyPressed(controller, Key_Up))
                 {
                     up = true;
                     down = false;
                 }
-                else if (joypre[j][1] == 1)
+                else if (input->IsKeyPressed(controller, Key_Down))
                 {
                     up = false;
                     down = true;
@@ -2147,12 +2149,12 @@ static void update_input(void)
 
             if (raw_left && raw_right)
             {
-                if (joypre[j][2] == 1)
+                if (input->IsKeyPressed(controller, Key_Left))
                 {
                     left = true;
                     right = false;
                 }
-                else if (joypre[j][3] == 1)
+                else if (input->IsKeyPressed(controller, Key_Right))
                 {
                     left = false;
                     right = true;
